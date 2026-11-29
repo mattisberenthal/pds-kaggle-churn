@@ -1,0 +1,17 @@
+# Drive part: shared via Google Drive, never on GitHub (exploratory code, generated outputs, submissions)
+drive/
+
+# local only, neither GitHub nor Drive: competition data (everyone downloads it from Kaggle)
+data/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/

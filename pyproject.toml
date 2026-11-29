@@ -1,0 +1,40 @@
+[project]
+name = "churn"
+version = "0.1.0"
+description = "User churn prediction for the Kaggle competition churn-prediction-26-27."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "lightgbm>=4.6",
+    "matplotlib>=3.9",
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "pyarrow>=17",
+    "scikit-learn>=1.5",
+    "scipy>=1.13",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[build-system]
+requires = ["uv_build>=0.11.12,<0.12"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D"]
+# ported EDA script: kept as-is (matplotlib.use() must precede the pyplot import)
+"eda/eda.py" = ["D", "E402"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
