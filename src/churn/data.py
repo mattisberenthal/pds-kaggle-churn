@@ -28,8 +28,9 @@ def load_events(name, data_dir=DATA_DIR, columns=None):
 
 
 def load_submission_template(data_dir=DATA_DIR):
-    """Read example_submission.csv. Its ids are the users that Kaggle scores."""
-    return pd.read_csv(Path(data_dir) / "example_submission.csv", dtype={"id": str})
+    """Read example_submission.csv and keep only the ids. These are the users that Kaggle scores."""
+    template = pd.read_csv(Path(data_dir) / "example_submission.csv", dtype={"id": str})
+    return template.drop(columns="target")
 
 
 def clean_events(events):
@@ -38,6 +39,5 @@ def clean_events(events):
     Logged Out, Guest, Login and Register events only exist in the test log. They would make page shares like
     Home look much bigger in test than in train.
     """
-    keep = events["auth"].isin(KEEP_AUTH) & events["userId"].notna() & (events["userId"] != "")
-    drop = [col for col in DROP_COLUMNS if col in events.columns]
-    return events[keep].drop(columns=drop).reset_index(drop=True)
+    keep = events["auth"].isin(KEEP_AUTH)
+    return events[keep].drop(columns=DROP_COLUMNS, errors="ignore").reset_index(drop=True)
