@@ -1,16 +1,16 @@
 import pandas as pd
 import pytest
 
-from churn.labels import CHURN_PAGE, make_snapshots, observed
+from churn.labels import CHURN_PAGE, make_snapshots
 
 T0 = pd.Timestamp("2018-10-01")
 
 
-def day(d: float) -> pd.Timestamp:
+def day(d):
     return T0 + pd.Timedelta(days=d)
 
 
-def make_events(rows: list[tuple[str, float, str]]) -> pd.DataFrame:
+def make_events(rows):
     """rows: (userId, day offset from T0, page)."""
     return pd.DataFrame(
         {
@@ -43,7 +43,7 @@ EVENTS = make_events(
 )
 
 
-def labels_at(cutoff=CUTOFF, events=EVENTS) -> dict[str, int]:
+def labels_at(cutoff=CUTOFF, events=EVENTS):
     snap = make_snapshots(events, [cutoff])
     return dict(zip(snap["userId"], snap["label"]))
 
@@ -81,15 +81,9 @@ def test_user_without_events_before_cutoff_is_excluded():
 def test_population_never_sees_its_own_churn_event():
     # the core leakage invariant: nothing a model observes at the cutoff may contain the label event
     snap = make_snapshots(EVENTS, [CUTOFF])
-    seen = observed(EVENTS, CUTOFF)
+    seen = EVENTS[EVENTS["time"] <= CUTOFF]
     seen = seen[seen["userId"].isin(snap["userId"])]
     assert not (seen["page"] == CHURN_PAGE).any()
-
-
-def test_observed_includes_cutoff_and_excludes_future():
-    seen = observed(EVENTS, CUTOFF)
-    assert seen["time"].max() == CUTOFF
-    assert (seen["time"] <= CUTOFF).all()
 
 
 def test_snapshots_stack_one_row_per_user_and_cutoff():

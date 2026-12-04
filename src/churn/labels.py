@@ -16,11 +16,6 @@ HORIZON = pd.Timedelta(days=10)
 TEST_CUTOFF = pd.Timestamp("2018-11-20")
 
 
-def observed(events, cutoff):
-    """Return the events we can see at the cutoff (the cutoff itself is included, like in the test logs)."""
-    return events[events["time"] <= cutoff]
-
-
 def first_time(events):
     """Return the time of the first event of every user (index: userId as text)."""
     first = events.groupby("userId", observed=True)["time"].min()
@@ -38,7 +33,7 @@ def make_snapshots(events, cutoffs, horizon=HORIZON):
     for cutoff in pd.to_datetime(list(cutoffs)):
         # If the label window goes past the end of the data, a churn there would be invisible and the label wrong.
         if cutoff + horizon > last_event:
-            raise ValueError(f"cutoff {cutoff}: the horizon ends after the last event {last_event}")
+            raise ValueError("the horizon ends after the last event")
         users = first_event.index[first_event <= cutoff]
         churn = churn_time.reindex(users)  # NaT = the user never churns
         alive = churn.isna() | (churn > cutoff)
