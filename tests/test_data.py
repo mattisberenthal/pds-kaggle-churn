@@ -3,7 +3,7 @@ import pandas as pd
 from churn.data import clean_events
 
 
-def make_events() -> pd.DataFrame:
+def make_events():
     return pd.DataFrame(
         {
             "userId": ["1", "1", "1", "", None, "2"],
