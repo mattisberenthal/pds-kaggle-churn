@@ -12,31 +12,34 @@ Predict which users of a music streaming service cancel their subscription in th
 
 ## Approach
 
-1. **Labels from cutoff snapshots** (`labels.py`). Train logs end at churn, test logs end at the cutoff, so any
-   feature over a user's whole history gives the label away (`span_days` alone has an AUC of 0.777). Instead we
-   replay the test situation inside the training data: for a cutoff `c`, features only use events up to `c`, and the
-   label is churn in `(c, c + 10 days]`. Cutoffs 2018-10-22 to 2018-11-10, about 310,000 rows.
-2. **Features** (`features.py`, `history.py`): activity, page visits per day and page shares over the last 3, 7, 14
-   and 21 days, recency, trend, level, platform and gender. Optional: long-run shares over the whole history.
-3. **Validation** (`validation.py`): every holdout prediction comes from a model that never saw the user (5 user
-   folds) and never saw anything after the holdout cutoff, plus a bootstrap 95 % interval.
-4. **Model** (`models.py`): the mean of a strongly regularized LightGBM and a logistic regression. The threshold is
-   the churn rate of the training rows.
+1. **Labels from cutoff snapshots.** Train logs end at churn, test logs end at the cutoff, so "did the user ever
+   churn" is given away by the length of the log. Instead we replay the test situation inside the training data:
+   for a cutoff `c`, features only use events up to `c`, and the label is churn in `(c, c + 10 days]`.
+   Cutoffs 2018-10-22 to 2018-11-10, about 310,000 rows.
+2. **Features of the last 21 days:** activity, page visits per day and page shares over the last 3, 7, 14 and 21
+   days, recency, trend, level, platform and gender.
+3. **Model:** the mean of a strongly regularized LightGBM and a logistic regression. A user is predicted as churn
+   if the probability is above the churn rate of the training rows.
+4. **Local validation:** every holdout prediction comes from a model that never saw the user (5 user folds) and
+   never saw anything after the holdout cutoff, with a bootstrap 95 % interval.
 
-## Results
+Our two submissions use the same model and add one thing each to the 21-day features:
 
-Local experiments and the submission log: [`results/experiments.md`](results/experiments.md).
+| Submission | Extra features |
+|---|---|
+| `submission_full_history.csv` | the same kind of numbers over the whole history of the user |
+| `submission_block.csv` | the source block of the user: the row numbers kept in the parquet files show that the data was built from four separate blocks, and the churn rate differs a lot between them |
 
 ## Reproduce
 
 ```bash
 uv sync
 # put the competition files into data/ (see "Data")
-uv run python -m churn.train --model ensemble                      # -> drive/submissions/<time>_ensemble_v1.csv
-uv run python -m churn.train --model ensemble --features history   # with the long-run history features
+uv run python pipeline.py      # the whole pipeline in one file
+uv run python -m churn.main    # the same steps as separate modules, with the local validation
 ```
 
-Every run prints the holdout score and adds one line to `results/experiments.csv`.
+Both commands write the same two files into `drive/submissions/`.
 
 ### Data
 
@@ -54,25 +57,21 @@ cd data && unzip churn-prediction-26-27.zip
 ```bash
 uv run ruff check .
 uv run pytest
-uv run python eda/eda.py --users 500   # EDA smoke test -> drive/outputs/eda/report.md
 ```
 
 ## Repository layout
 
 | Path | Content |
 |---|---|
-| `eda/eda.py` | exploratory data analysis (report, figures, tables) |
-| `src/churn/data.py` | loading and cleaning (personal data, duplicate timestamp, logged-out/guest events) |
-| `src/churn/labels.py` | cutoff snapshots: population and label `(c, c + 10d]` without leakage |
-| `src/churn/features.py` | features from the 21 days before a cutoff |
-| `src/churn/history.py` | long-run features over the whole history before a cutoff |
-| `src/churn/validation.py` | user- and time-disjoint holdout, bootstrap interval, experiment log |
+| `pipeline.py` | the whole pipeline in one file: from the raw files to the two submissions |
+| `src/churn/main.py` | the same pipeline, calling the modules below, plus the local validation |
+| `src/churn/data.py` | loading, cleaning (logged-out and guest events), source block of every user |
+| `src/churn/labels.py` | cutoff snapshots: who is there at a cutoff and who churns in `(c, c + 10d]` |
+| `src/churn/features.py` | features of the last 21 days, of the whole history, and the block columns |
 | `src/churn/models.py` | logistic regression, LightGBM and their ensemble |
+| `src/churn/validation.py` | user- and time-disjoint holdout with a bootstrap interval |
 | `src/churn/submission.py` | building and checking the Kaggle submission |
-| `src/churn/train.py` | command line: train, evaluate, write the submission |
 | `tests/` | unit tests on small synthetic events, no competition data |
-| `results/experiments.md` | local experiments and submission log: holdout vs. public leaderboard |
-| `notes/` | decisions and method notes |
 | `presentation/` | slides for the defense |
 | `report/` | written report |
 
