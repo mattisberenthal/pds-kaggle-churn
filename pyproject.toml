@@ -33,8 +33,6 @@ convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["D"]
-# ported EDA script: kept as-is (matplotlib.use() must precede the pyplot import)
-"eda/eda.py" = ["D", "E402"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
