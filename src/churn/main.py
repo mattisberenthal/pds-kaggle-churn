@@ -1,21 +1,4 @@
-"""Run the whole project: read the data, build the features, check both models locally, write both submissions.
-
-    python -m churn.main
-
-The steps are the same as in pipeline.py (one file), but every step lives in its own module:
-
-    data.py        read the files, clean the events, find the block of every user
-    labels.py      who is there at a cutoff, and who churns in the 10 days after it
-    features.py    one row of numbers per user and cutoff
-    models.py      LightGBM + logistic regression, averaged
-    validation.py  the local holdout: new users at a later time
-    submission.py  build and check the csv
-
-Two submissions are written into drive/submissions/:
-
-    submission_full_history.csv   21-day features + the whole history of the user
-    submission_block.csv          21-day features + the source block of the user
-"""
+"""Run the whole project: read the data, build the features, check both models locally, write both submissions."""
 
 import pandas as pd
 
@@ -36,7 +19,7 @@ from churn.models import make_ensemble
 from churn.submission import check_submission, make_submission
 from churn.validation import FINAL_CUTOFFS, holdout_predictions, summarize
 
-OUT_DIR = ROOT / "drive" / "submissions"
+OUT_DIR = ROOT / "submissions"
 
 
 def validate(matrix, numeric):

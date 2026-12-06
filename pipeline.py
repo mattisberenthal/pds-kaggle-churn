@@ -1,6 +1,6 @@
 """The whole pipeline in one file: load, clean, features, train, write the csv.
 
-It writes our two final submissions into drive/submissions/. Both use the same two models and the same threshold,
+It writes our two final submissions into submissions/. Both use the same two models and the same threshold,
 only the features differ:
 
     submission_full_history.csv   behaviour of the last 21 days + the whole history of the user
@@ -38,7 +38,7 @@ from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardSc
 
 HERE = Path(__file__).resolve().parent
 DATA_DIR = HERE / "data"
-OUT_DIR = HERE / "drive" / "submissions"
+OUT_DIR = HERE / "submissions"
 
 # ---------------------------------------------------------------- settings
 CHURN_PAGE = "Cancellation Confirmation"  # a user who visits this page has churned

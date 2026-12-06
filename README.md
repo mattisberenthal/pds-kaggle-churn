@@ -44,7 +44,7 @@ uv run python -m churn.main    # the same steps as separate modules, with the lo
 ```
 
 `data/` must contain `train.parquet`, `test.parquet` and `example_submission.csv`. Both commands write the same
-two files into `drive/submissions/`.
+two files into `submissions/`.
 
 Checks: `uv run ruff check .` and `uv run pytest`.
 
@@ -64,4 +64,4 @@ Checks: `uv run ruff check .` and `uv run pytest`.
 | `report/` | written report |
 | `presentation/` | slides for the defense |
 
-Not versioned: `data/` (competition files) and `drive/` (outputs and submissions).
+Not versioned: `data/` (competition files) and `submissions/` (the generated csv files).
