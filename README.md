@@ -24,6 +24,8 @@ Balanced accuracy of the two submissions:
 | `submission_full_history.csv` | the whole history of the user | 0.698 | 0.690 | 0.648 |
 | `submission_block.csv` | the source block of the user | 0.719 | 0.708 | 0.667 |
 
+On Kaggle the same two files were submitted as `full_history.csv` and `newidea.csv`.
+
 Details are in `report/report.pdf` and `presentation/defense_deck.pptx`.
 
 ## Run
